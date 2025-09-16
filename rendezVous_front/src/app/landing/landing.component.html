@@ -1,0 +1,285 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Centre Informatique - Ministère de la Santé</title>
+    
+    <link rel="stylesheet" href="landing.component.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+    <div class="landing-container">
+        <!-- Navigation -->
+        <nav class="landing-nav">
+            <div class="nav-content">
+                <div class="logo">
+                    <div class="logo-icon">
+                        <div class="medical-cross"></div>
+                    </div>
+                    <div class="logo-text">
+                        <h3>Centre Informatique</h3>
+                        <span>Ministère de la Santé</span>
+                    </div>
+                </div>
+                <div class="nav-links">
+                    <a href="#services" class="nav-link">Services</a>
+                    <a href="#about" class="nav-link">À propos</a>
+                    <a href="#contact" class="nav-link">Contact</a>
+                </div>
+            </div>
+        </nav>
+
+        <!-- Hero Section -->
+        <section class="hero-section">
+            <div class="hero-background">
+                <div class="floating-elements">
+                    <div class="floating-element pulse-1"></div>
+                    <div class="floating-element pulse-2"></div>
+                    <div class="floating-element pulse-3"></div>
+                    <div class="floating-element pulse-4"></div>
+                </div>
+            </div>
+            
+            <div class="hero-content">
+                <div class="hero-text">
+                    <h1 class="hero-title">
+                        <span class="title-line">Gestion Intelligente</span>
+                        <span class="title-line highlight">des Rendez-vous Médicaux</span>
+                    </h1>
+                    <p class="hero-description">
+                        Plateforme numérique moderne développée par le Centre Informatique du Ministère de la Santé 
+                        pour optimiser la prise de rendez-vous et améliorer l'accès aux soins de santé.
+                    </p>
+                    
+                    <div class="hero-stats">
+                        <div class="stat-item">
+                            <div class="stat-number">10K+</div>
+                            <div class="stat-label">Patients</div>
+                        </div>
+                        <div class="stat-item">
+                            <div class="stat-number">500+</div>
+                            <div class="stat-label">Médecins</div>
+                        </div>
+                        <div class="stat-item">
+                            <div class="stat-number">50+</div>
+                            <div class="stat-label">Établissements</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="hero-actions">
+                    <div class="action-buttons" >
+                       <button class="btn btn-primary" (click)="GoToLogin()">
+                            <span class="btn-icon">👤</span>
+                            <span class="btn-text">Se connecter</span>
+                            <div class="btn-ripple"></div>
+                       </button>
+                       <button class="btn btn-secondary"  (click)="GoToRegister()">
+                            <span class="btn-icon">📝</span>
+                            <span class="btn-text">Créer un compte</span>
+                            <div class="btn-ripple"></div>
+                      </button>
+                    </div>
+                    
+                    <div class="quick-access">
+                        <p>Accès rapide :</p>
+                        <div class="quick-links">
+                            <a href="#" class="quick-link">
+                                <div class="quick-icon">🚨</div>
+                                <span>Urgences</span>
+                            </a>
+                            <a href="#" class="quick-link">
+                                <div class="quick-icon">📞</div>
+                                <span>Contact</span>
+                            </a>
+                            <a href="#" class="quick-link">
+                                <div class="quick-icon">ℹ️</div>
+                                <span>Aide</span>
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="hero-visual">
+                <div class="medical-illustration">
+                    <div class="stethoscope">
+                        <div class="stethoscope-head"></div>
+                        <div class="stethoscope-tube"></div>
+                    </div>
+                    <div class="heartbeat">
+                        <div class="heartbeat-line"></div>
+                    </div>
+                    <div class="medical-icons">
+                        <div class="medical-icon icon-1">🏥</div>
+                        <div class="medical-icon icon-2">💊</div>
+                        <div class="medical-icon icon-3">🩺</div>
+                        <div class="medical-icon icon-4">📋</div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Services Section -->
+        <section id="services" class="services-section">
+            <div class="section-header">
+                <h2>Nos Services</h2>
+                <p>Solutions numériques pour une meilleure gestion de la santé</p>
+            </div>
+            
+            <div class="services-grid">
+                <div class="service-card">
+                    <div class="service-icon">📅</div>
+                    <h3>Prise de Rendez-vous</h3>
+                    <p>Système intelligent de réservation en ligne avec confirmation automatique</p>
+                    <div class="service-features">
+                        <span class="feature">Temps réel</span>
+                        <span class="feature">SMS/Email</span>
+                        <span class="feature">Multi-établissements</span>
+                    </div>
+                </div>
+                
+                <div class="service-card">
+                    <div class="service-icon">👨‍⚕️</div>
+                    <h3>Gestion Médicale</h3>
+                    <p>Interface dédiée aux professionnels de santé pour optimiser leur planning</p>
+                    <div class="service-features">
+                        <span class="feature">Planning intelligent</span>
+                        <span class="feature">Historique patient</span>
+                        <span class="feature">Statistiques</span>
+                    </div>
+                </div>
+                
+                <div class="service-card">
+                    <div class="service-icon">📊</div>
+                    <h3>Tableau de Bord</h3>
+                    <p>Analyses et rapports en temps réel pour une meilleure prise de décision</p>
+                    <div class="service-features">
+                        <span class="feature">Analytics</span>
+                        <span class="feature">Rapports</span>
+                        <span class="feature">KPI Santé</span>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- About Section -->
+        <section id="about" class="about-section">
+            <div class="about-content">
+                <div class="about-text">
+                    <h2>Centre Informatique du Ministère de la Santé</h2>
+                    <p class="about-description">
+                        Depuis plus de 20 ans, notre centre développe des solutions technologiques innovantes 
+                        pour moderniser le système de santé tunisien et améliorer l'accès aux soins pour tous les citoyens.
+                    </p>
+                    
+                    <div class="about-features">
+                        <div class="feature-item">
+                            <div class="feature-icon">🔒</div>
+                            <div class="feature-content">
+                                <h4>Sécurité Maximale</h4>
+                                <p>Données médicales protégées selon les standards internationaux</p>
+                            </div>
+                        </div>
+                        
+                        <div class="feature-item">
+                            <div class="feature-icon">⚡</div>
+                            <div class="feature-content">
+                                <h4>Performance Optimale</h4>
+                                <p>Infrastructure haute disponibilité 24h/24 et 7j/7</p>
+                            </div>
+                        </div>
+                        
+                        <div class="feature-item">
+                            <div class="feature-icon">🌐</div>
+                            <div class="feature-content">
+                                <h4>Accessibilité Universelle</h4>
+                                <p>Interface adaptée à tous les utilisateurs et appareils</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="about-visual">
+                    <div class="tunisia-map">
+                        <div class="map-point point-1"></div>
+                        <div class="map-point point-2"></div>
+                        <div class="map-point point-3"></div>
+                        <div class="map-point point-4"></div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Footer -->
+        <footer class="landing-footer">
+            <div class="footer-content">
+                <div class="footer-section">
+                    <div class="footer-logo">
+                        <div class="logo-icon">
+                            <div class="medical-cross"></div>
+                        </div>
+                        <div class="logo-text">
+                            <h4>Centre Informatique</h4>
+                            <span>Ministère de la Santé</span>
+                        </div>
+                    </div>
+                    <p>Innovation technologique au service de la santé publique tunisienne.</p>
+                </div>
+                
+                <div class="footer-section">
+                    <h4>Services</h4>
+                    <ul>
+                        <li><a href="#">Rendez-vous en ligne</a></li>
+                        <li><a href="#">Gestion médicale</a></li>
+                        <li><a href="#">Support technique</a></li>
+                        <li><a href="#">Formation</a></li>
+                    </ul>
+                </div>
+                
+                <div class="footer-section">
+                    <h4>Contact</h4>
+                    <div class="contact-info">
+                        <div class="contact-item">
+                            <span class="contact-icon">📍</span>
+                            <span>Tunis, Tunisie</span>
+                        </div>
+                        <div class="contact-item">
+                            <span class="contact-icon">📞</span>
+                            <span>+216 71 XXX XXX</span>
+                        </div>
+                        <div class="contact-item">
+                            <span class="contact-icon">✉️</span>
+                            <span>contactSante.gov.tn</span>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="footer-section">
+                    <h4>Urgences</h4>
+                    <div class="emergency-numbers">
+                        <div class="emergency-item">
+                            <span class="emergency-number">190</span>
+                            <span class="emergency-label">SAMU</span>
+                        </div>
+                        <div class="emergency-item">
+                            <span class="emergency-number">198</span>
+                            <span class="emergency-label">Pompiers</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="footer-bottom">
+                <p>&copy; 2024 Centre Informatique - Ministère de la Santé. Tous droits réservés.</p>
+                <div class="footer-links">
+                    <a href="#">Politique de confidentialité</a>
+                    <a href="#">Conditions d'utilisation</a>
+                    <a href="#">Accessibilité</a>
+                </div>
+            </div>
+        </footer>
+    </div>
+</body>
+</html>

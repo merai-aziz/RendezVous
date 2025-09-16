@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="fr">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard Admin - MediCare</title>
+</head>
+
+<body>
+    <div class="dashboard-container">
+        <nav class="sidebar">
+            <div class="sidebar-header">
+                <h2>MediCare</h2>
+                <p>Espace Administrateur</p>
+                <span class="admin-badge">{{etablissementName}}</span>
+            </div>
+            <ul class="sidebar-menu">
+                <li class="menu-item active">
+                    <a routerLink="/admin">
+                        <span class="menu-icon">📊</span>
+                        <span>Tableau de bord</span>
+                    </a>
+                </li>
+                <li class="menu-item">
+                    <a routerLink="/ges">
+                        <span class="menu-icon">📅</span>
+                        <span>Gestion RDV</span>
+                    </a>
+                </li>
+                <li class="menu-item">
+                    <a routerLink="/pat">
+                        <span class="menu-icon">👥</span>
+                        <span>Consultation patients</span>
+                    </a>
+                </li>
+                <li class="menu-item">
+                    <a href="#" (click)="logout(); $event.preventDefault()">
+                        <span class="menu-icon">🚪</span>
+                        <span>Déconnexion</span>
+                    </a>
+                </li>
+            </ul>
+        </nav>
+
+        <main class="main-content content-center">
+            <header class="dashboard-header">
+                <div class="header-content">
+                    <h1>Tableau de bord administrateur</h1>
+                    <p>Gérez les rendez-vous de {{etablissementName}}</p>
+                </div>
+                <div class="header-actions">
+                    <button class="btn-notification">
+                        <span class="notification-icon">🔔</span>
+                        <span class="notification-badge" *ngIf="stats.pending > 0">
+                            {{stats.pending}}
+                        </span>
+                    </button>
+                    <div class="admin-info">
+                        <span class="admin-name">{{adminName}}</span>
+                        <span class="admin-role">Administrateur</span>
+                    </div>
+                </div>
+            </header>
+
+            <div *ngIf="isLoading" class="loading-spinner">
+                Chargement des données...
+            </div>
+
+            <div *ngIf="errorMessage" class="error-message">
+                {{errorMessage}}
+            </div>
+            <div *ngIf="!isLoading && !errorMessage" class="dashboard-content">
+                <div class="stats-grid">
+                    <div class="stat-card pending">
+                        <div class="stat-icon">⏳</div>
+                        <div class="stat-info">
+                            <h3>{{stats.pending}}</h3>
+                            <p>RDV en cours</p>
+                        </div>
+                        <div class="stat-trend" [class.positive]="todayStats.pending > 0">
+                            {{todayStats.pending > 0 ? '+' : ''}}{{todayStats.pending}} aujourd'hui
+                        </div>
+                    </div>
+                    <div class="stat-card confirmed">
+                        <div class="stat-icon">✅</div>
+                        <div class="stat-info">
+                            <h3>{{stats.confirmed}}</h3>
+                            <p>RDV acceptés</p>
+                        </div>
+                        <div class="stat-trend positive">+{{getWeeklyAverage()}} cette semaine</div>
+                    </div>
+                    <div class="stat-card rejected">
+                        <div class="stat-icon">❌</div>
+                        <div class="stat-info">
+                            <h3>{{stats.rejected}}</h3>
+                            <p>RDV refusés</p>
+                        </div>
+                        <div class="stat-trend" [class.negative]="todayStats.rejected > 0">
+                            {{todayStats.rejected > 0 ? '+' : ''}}{{todayStats.rejected}} aujourd'hui
+                        </div>
+                    </div>
+                    <div class="stat-card total">
+                        <div class="stat-icon">📊</div>
+                        <div class="stat-info">
+                            <h3>{{stats.total}}</h3>
+                            <p>Total ce mois</p>
+                        </div>
+                        <div class="stat-trend" [class.positive]="monthGrowth >= 0" [class.negative]="monthGrowth < 0">
+                            {{monthGrowth >= 0 ? '+' : ''}}{{monthGrowth}}% vs mois dernier
+                        </div>
+                    </div>
+                </div>
+
+                <div class="content-grid">
+                    <div class="appointments-overview">
+                        <div class="section-header">
+                            <h2>Demandes récentes</h2>
+                            <a routerLink="/ges" class="btn-primary">Voir tout</a>
+                        </div>
+
+                        <div class="appointments-list">
+                            <div *ngFor="let rdv of recentAppointments" class="appointment-card"
+                                [class]="getStatusClass(rdv.statut)">
+                                <div class="appointment-date">
+                                    <span class="day">{{rdv.dateDemande | date:'dd'}}</span>
+                                    <span class="month">{{rdv.dateDemande | date:'MMM'}}</span>
+                                </div>
+                                <div class="appointment-info">
+                                    <h3>{{rdv.user.prenom}} {{rdv.user.nom}}</h3>
+                                    <p class="service">{{rdv.service.nom}}</p>
+                                    <span class="appointment-motif">{{rdv.motifConsultation || 'Non spécifié'}}</span>
+                                </div>
+                                <div class="appointment-status" [class]="getStatusClass(rdv.statut)">
+                                    <span>{{getStatusDisplay(rdv.statut)}}</span>
+                                </div>
+                                <div class="appointment-actions" *ngIf="rdv.statut === 'EN_COURS'">
+                                    <button class="btn-action btn-accept" routerLink="/ges"
+                                        [queryParams]="{action: 'accept', id: rdv.id}">
+                                        Accepter
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="quick-stats">
+                        <h2>Statistiques rapides</h2>
+
+                        <div class="chart-container">
+                            <h3>RDV par service (cette semaine)</h3>
+                            <div class="chart-bars">
+                                <div *ngFor="let service of servicesStats" class="chart-bar">
+                                    <div class="bar-fill"
+                                        [style.height]="(service.count / maxServiceCount * 100) + '%'"></div>
+                                    <span class="bar-label">{{service.nom}}</span>
+                                    <span class="bar-value">{{service.count}}</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="recent-activity">
+                            <h3>Activité récente</h3>
+                            <div class="activity-list">
+                                <div *ngFor="let activity of recentActivities" class="activity-item">
+                                    <div class="activity-icon" [class]="activity.type">
+                                        {{activity.type === 'confirmed' ? '✓' : '+'}}
+                                    </div>
+                                    <div class="activity-content">
+                                        <p><strong>{{activity.type === 'confirmed' ? 'RDV accepté' : 'Nouveau
+                                                RDV'}}</strong> - {{activity.patient}}</p>
+                                        <span class="activity-time">{{activity.time}}</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+</body>
+
+</html>

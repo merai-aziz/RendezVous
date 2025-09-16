@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Consultation Patients - MediCare</title>
+</head>
+<body>
+    <div class="dashboard-container">
+        <nav class="sidebar">
+            <div class="sidebar-header">
+                <h2>MediCare</h2>
+                <p>Espace Administrateur</p>
+                <span class="admin-badge">Hôpital Central</span>
+            </div>
+             <ul class="sidebar-menu">
+                <li class="menu-item active">
+                    <a routerLink="/admin">
+                        <span class="menu-icon">📊</span>
+                        <span>Tableau de bord</span>
+                    </a>
+                </li>
+                <li class="menu-item">
+                    <a routerLink="/ges">
+                        <span class="menu-icon">📅</span>
+                        <span>Gestion RDV</span>
+                    </a>
+                </li>
+                <li class="menu-item">
+                    <a routerLink="/pat">
+                        <span class="menu-icon">👥</span>
+                        <span>Consultation patients</span>
+                    </a>
+                </li>
+                <li class="menu-item">
+                    <a href="#" (click)="logout(); $event.preventDefault()">
+                        <span class="menu-icon">🚪</span>
+                        <span>Déconnexion</span>
+                    </a>
+                </li>
+            </ul>
+        </nav>
+
+        <main class="main-content content-center">
+            <header class="page-header">
+                <div class="header-content">
+                    <h1>Consultation des Patients</h1>
+                    <p>Consultez les informations des patients de votre établissement</p>
+                </div>
+            </header>
+
+            <div class="filters-section">
+                <div class="search-filter">
+                    <input type="text" placeholder="Rechercher un patient..." class="search-input">
+                </div>
+                <div class="filter-options">
+                    <select class="filter-select">
+                        <option value="">Tous les gouvernorats</option>
+                        <option value="Tunis">Tunis</option>
+                        <option value="Sfax">Sfax</option>
+                        <option value="Sousse">Sousse</option>
+                        <option value="Ariana">Ariana</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="patients-container">
+                <div class="patients-grid">
+                    <div class="patient-card">
+                        <div class="patient-avatar">
+                            <span class="avatar-initials">JD</span>
+                        </div>
+                        <div class="patient-info">
+                            <h3>Jean Dupont</h3>
+                            <p class="patient-email">jean.dupontemail.com</p>
+                            <p class="patient-location">📍 Tunis</p>
+                            <div class="patient-stats">
+                                <span class="stat-item">
+                                    <strong>3</strong> RDV
+                                </span>
+                                <span class="stat-item">
+                                    <strong>2</strong> Acceptés
+                                </span>
+                            </div>
+                        </div>
+                        <div class="patient-actions">
+                            <button class="btn-action btn-view" onclick="openPatientModal(1)">
+                                👁️ Voir détails
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="patient-card">
+                        <div class="patient-avatar">
+                            <span class="avatar-initials">MM</span>
+                        </div>
+                        <div class="patient-info">
+                            <h3>Marie Martin</h3>
+                            <p class="patient-email">marie.martinemail.com</p>
+                            <p class="patient-location">📍 Sfax</p>
+                            <div class="patient-stats">
+                                <span class="stat-item">
+                                    <strong>5</strong> RDV
+                                </span>
+                                <span class="stat-item">
+                                    <strong>4</strong> Acceptés
+                                </span>
+                            </div>
+                        </div>
+                        <div class="patient-actions">
+                            <button class="btn-action btn-view" onclick="openPatientModal(2)">
+                                👁️ Voir détails
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="patient-card">
+                        <div class="patient-avatar">
+                            <span class="avatar-initials">PD</span>
+                        </div>
+                        <div class="patient-info">
+                            <h3>Pierre Durand</h3>
+                            <p class="patient-email">pierre.durandemail.com</p>
+                            <p class="patient-location">📍 Sousse</p>
+                            <div class="patient-stats">
+                                <span class="stat-item">
+                                    <strong>2</strong> RDV
+                                </span>
+                                <span class="stat-item">
+                                    <strong>1</strong> Accepté
+                                </span>
+                            </div>
+                        </div>
+                        <div class="patient-actions">
+                            <button class="btn-action btn-view" onclick="openPatientModal(3)">
+                                👁️ Voir détails
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="patient-card">
+                        <div class="patient-avatar">
+                            <span class="avatar-initials">SB</span>
+                        </div>
+                        <div class="patient-info">
+                            <h3>Sarah Ben Ali</h3>
+                            <p class="patient-email">sarah.benaliemail.com</p>
+                            <p class="patient-location">📍 Ariana</p>
+                            <div class="patient-stats">
+                                <span class="stat-item">
+                                    <strong>1</strong> RDV
+                                </span>
+                                <span class="stat-item">
+                                    <strong>1</strong> En cours
+                                </span>
+                            </div>
+                        </div>
+                        <div class="patient-actions">
+                            <button class="btn-action btn-view" onclick="openPatientModal(4)">
+                                👁️ Voir détails
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Modal de détails patient -->
+    <div id="patientModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Détails du patient</h3>
+                <span class="close" onclick="closePatientModal()">&times;</span>
+            </div>
+            <div class="modal-body">
+                <div class="patient-details">
+                    <div class="patient-header">
+                        <div class="patient-avatar-large">
+                            <span class="avatar-initials-large" id="modalAvatarInitials">JD</span>
+                        </div>
+                        <div class="patient-basic-info">
+                            <h2 id="modalPatientName">Jean Dupont</h2>
+                            <p id="modalPatientEmail">jean.dupontemail.com</p>
+                            <p id="modalPatientLocation">📍 Tunis</p>
+                        </div>
+                    </div>
+                    
+                    <div class="patient-rdv-history">
+                        <h4>Historique des rendez-vous</h4>
+                        <div class="rdv-list" id="modalRdvList">
+                            <!-- Les RDV seront chargés dynamiquement -->
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn-cancel" onclick="closePatientModal()">Fermer</button>
+            </div>
+        </div>
+    </div>
+
+  
+</body>
+</html>

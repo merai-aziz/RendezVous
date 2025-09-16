@@ -1,0 +1,308 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Nouveau Rendez-vous - MediCare</title>
+</head>
+<body>
+    <div class="dashboard-container">
+        <nav class="sidebar">
+            <div class="sidebar-header">
+                <h2>MediCare</h2>
+                <p>Espace Patient</p>
+            </div>
+            <ul class="sidebar-menu">
+                <li class="menu-item">
+                    <a routerLink="/dash">
+                        <span class="menu-icon">📊</span>
+                        <span>Tableau de bord</span>
+                    </a>
+                </li>
+                <li class="menu-item">
+                    <a routerLink="/liste">
+                        <span class="menu-icon">📅</span>
+                        <span>Mes rendez-vous</span>
+                    </a>
+                </li>
+                <li class="menu-item active">
+                    <a routerLink="/new">
+                        <span class="menu-icon">➕</span>
+                        <span>Nouveau RDV</span>
+                    </a>
+                </li>
+                <li class="menu-item">
+                    <a routerLink="/prof">
+                        <span class="menu-icon">👤</span>
+                        <span>Mon profil</span>
+                    </a>
+                </li>
+                <li class="menu-item">
+                    <a href="#" (click)="logout(); $event.preventDefault()">
+                        <span class="menu-icon">🚪</span>
+                        <span>Déconnexion</span>
+                    </a>
+                </li>
+            </ul>
+        </nav>
+
+       <div class="dashboard-container">
+  <!-- Sidebar reste inchangé -->
+  
+  <main class="main-content">
+    <header class="page-header">
+      <div class="header-content">
+        <h1>Nouveau Rendez-vous</h1>
+        <p>Réservez votre consultation médicale en quelques étapes</p>
+      </div>
+      <div class="header-actions">
+        <a routerLink="/liste" class="btn-secondary">Mes RDV</a>
+      </div>
+    </header>
+
+    <div class="form-container">
+      <div class="progress-section">
+        <div class="progress-bar">
+          <div class="progress-fill" [style.width.%]="(currentStep - 1) / (totalSteps - 1) * 100"></div>
+        </div>
+        <div class="step-indicators">
+          <div class="step-indicator" [class.active]="currentStep === 1">
+            <div class="step-number">1</div>
+            <span>Établissement</span>
+          </div>
+          <div class="step-indicator" [class.active]="currentStep === 2">
+            <div class="step-number">2</div>
+            <span>Service</span>
+          </div>
+          <div class="step-indicator" [class.active]="currentStep === 3">
+            <div class="step-number">3</div>
+            <span>Informations</span>
+          </div>
+          <div class="step-indicator" [class.active]="currentStep === 4">
+            <div class="step-number">4</div>
+            <span>Confirmation</span>
+          </div>
+        </div>
+      </div>
+
+      <form class="rdv-form" (ngSubmit)="submitForm()">
+<div class="form-step" [class.active]="currentStep === 1">
+  <div class="step-header">
+    <h2>Sélectionnez votre gouvernorat</h2>
+    <p>Choisissez d'abord votre région</p>
+  </div>
+
+  <div class="field-group">
+    <label for="gouvernorat" class="field-label">
+      Gouvernorat <span class="required">*</span>
+    </label>
+    <select id="gouvernorat" name="gouvernorat" 
+            [(ngModel)]="gouvernorat"
+            (change)="onGouvernoratSelected()"
+            class="field-input" required>
+      <option value="">Sélectionnez votre gouvernorat</option>
+      <option *ngFor="let gov of gouvernorats" [value]="gov.nom">
+        {{ gov.nom }}
+      </option>
+    </select>
+  </div>
+</div>
+
+<!-- Étape 2: Sélection de l'établissement -->
+<div class="form-step" [class.active]="currentStep === 2">
+  <div class="step-header">
+    <h2>Sélectionner un établissement</h2>
+    <p>Choisissez un établissement dans {{ gouvernorat }}</p>
+  </div>
+
+  <div *ngIf="etablissements.length === 0" class="no-results">
+    Aucun établissement trouvé pour ce gouvernorat
+  </div>
+
+  <div class="establishments-grid" *ngIf="etablissements.length > 0">
+    <label class="establishment-card" *ngFor="let etab of etablissements">
+      <input type="radio" name="etablissementId" 
+             [value]="etab.id" 
+             (change)="onEtablissementSelected(etab.id)" required>
+      <div class="card-content">
+        <div class="establishment-icon">🏥</div>
+        <div class="establishment-info">
+          <h3>{{ etab.nom }}</h3>
+          <p class="establishment-address">{{ etab.gouvernorat?.nom || 'Non spécifié' }}</p>
+        </div>
+      </div>
+      <div class="selection-indicator"></div>
+    </label>
+  </div>
+</div>
+
+<!-- Étape 3: Sélection du service -->
+<div class="form-step" [class.active]="currentStep === 3">
+  <div class="step-header">
+    <h2>Choisir un service</h2>
+    <p>Sélectionnez le service dans {{ selectedEtablissement?.nom }}</p>
+  </div>
+
+  <div class="services-grid">
+    <div *ngIf="services.length === 0" class="no-results">
+      <p>Chargement des services...</p>
+    </div>
+
+    <label class="service-card" *ngFor="let service of services">
+      <input type="radio" name="serviceId" 
+             [value]="service.id" 
+             (change)="onServiceSelected(service.id)" required>
+      <div class="card-content">
+        <div class="service-icon">🩺</div>
+        <div class="service-info">
+          <h3>{{ service.nom }}</h3>
+          <p class="service-description">{{ service.description || '' }}</p>
+        </div>
+      </div>
+      <div class="selection-indicator"></div>
+    </label>
+  </div>
+</div>
+
+
+        <!-- Étape 4: Confirmation -->
+        <div class="form-step" [class.active]="currentStep === 5">
+          <div class="step-header">
+            <h2>Récapitulatif</h2>
+            <p>Vérifiez les informations avant de soumettre votre demande</p>
+          </div>
+          <div class="summary-container">
+            <div class="summary-card">
+              <h3>Détails du rendez-vous</h3>
+              <div class="summary-grid">
+                <div class="summary-item">
+                  <span class="summary-label">Établissement :</span>
+                  <span class="summary-value">{{ selectedEtablissement?.nom || 'Non sélectionné' }}</span>
+                </div>
+                <div class="summary-item">
+                  <span class="summary-label">Service :</span>
+                  <span class="summary-value">{{ selectedService?.nom || 'Non sélectionné' }}</span>
+                </div>
+                <div class="summary-item">
+                  <span class="summary-label">Gouvernorat :</span>
+                  <span class="summary-value">{{ gouvernorat || 'Non sélectionné' }}</span>
+                </div>
+                <div class="summary-item">
+                  <span class="summary-label">Niveau d'urgence :</span>
+                  <span class="summary-value">{{ niveauUrgence || 'Normal' }}</span>
+                </div>
+                <div class="summary-item full-width">
+                  <span class="summary-label">Motif :</span>
+                  <span class="summary-value">{{ motifConsultation || 'Aucun motif spécifié' }}</span>
+                </div>
+                <div class="summary-item full-width">
+                  <span class="summary-label">Pièce jointe :</span>
+                  <span class="summary-value">{{ fileName || 'Aucun fichier joint' }}</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+
+
+
+
+
+        <div class="form-step" [class.active]="currentStep === 4">
+          <div class="step-header">
+            <h2>Informations complémentaires</h2>
+            <p>Complétez les détails de votre demande de rendez-vous</p>
+          </div>
+        
+
+            <div class="field-group">
+              <label for="niveauUrgence" class="field-label">
+                Niveau d'urgence
+              </label>
+              <select id="niveauUrgence" name="niveauUrgence" [(ngModel)]="niveauUrgence" class="field-input">
+                <option value="">Sélectionnez le niveau d'urgence</option>
+                <option value="normal">Normal - Consultation de routine</option>
+                <option value="urgent">Urgent - Nécessite une attention rapide</option>
+                <option value="tres-urgent">Très urgent - Situation critique</option>
+              </select>
+            </div>
+
+            <div class="field-group full-width">
+              <label for="motifConsultation" class="field-label">
+                Motif de la consultation
+              </label>
+              <textarea 
+                id="motifConsultation" 
+                name="motifConsultation" 
+                [(ngModel)]="motifConsultation"
+                class="field-input"
+                placeholder="Décrivez brièvement le motif de votre consultation..."
+                maxlength="500"
+                rows="4"
+              ></textarea>
+              <small class="field-help">Maximum 500 caractères</small>
+            </div>
+
+            <div class="field-group full-width">
+              <label for="pieceJointe" class="field-label">
+                Pièce jointe (optionnel)
+              </label>
+              <div class="file-upload-area">
+                <input 
+                  type="file" 
+                  id="pieceJointe" 
+                  name="pieceJointe"
+                  (change)="onFileSelected($event)"
+                  accept=".pdf,.jpg,.jpeg,.png,.doc,.docx"
+                  class="file-input"
+                >
+                <label for="pieceJointe" class="file-upload-label">
+                  <div class="upload-icon">📎</div>
+                  <div class="upload-text">
+                    <div class="upload-title">Cliquez pour joindre un fichier</div>
+                    <div class="upload-subtitle">PDF, Images, Documents (Max 5MB)</div>
+                  </div>
+                </label>
+                <div class="file-preview" *ngIf="fileName">
+                  Fichier sélectionné : {{ fileName }}
+                </div>
+              </div>
+            </div>
+          </div>
+
+
+
+
+
+
+
+
+
+
+
+        <!-- Navigation des étapes -->
+        <div class="form-navigation">
+          <button type="button" class="btn-nav btn-previous" 
+                  (click)="prevStep()" [disabled]="currentStep === 1">
+            ← Précédent
+          </button>
+          <div class="step-counter">
+            <span>{{ currentStep }}</span> / {{ totalSteps }}
+          </div>
+          <button type="button" class="btn-nav btn-next" 
+                  (click)="nextStep()" *ngIf="currentStep < totalSteps">
+            Suivant →
+          </button>
+          <button type="submit" class="btn-nav btn-submit" 
+                  *ngIf="currentStep === totalSteps">
+            Soumettre la demande
+          </button>
+        </div>
+      </form>
+    </div>
+  </main>
+</div>
+    </div>
+</body>
+</html>

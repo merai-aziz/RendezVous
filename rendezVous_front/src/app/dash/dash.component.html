@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard Patient - MediCare</title>
+</head>
+<body>
+    <div class="dashboard-container">
+        <nav class="sidebar">
+            <div class="sidebar-header">
+                <h2>MediCare</h2>
+                <p>Espace Patient</p>
+            </div>
+            <ul class="sidebar-menu">
+                <li class="menu-item active">
+                    <a routerLink="/dash">
+                        <span class="menu-icon">📊</span>
+                        <span>Tableau de bord</span>
+                    </a>
+                </li>
+                <li class="menu-item">
+                    <a routerLink="/liste">
+                        <span class="menu-icon">📅</span>
+                        <span>Mes rendez-vous</span>
+                    </a>
+                </li>
+                <li class="menu-item">
+                    <a routerLink="/new">
+                        <span class="menu-icon">➕</span>
+                        <span>Nouveau RDV</span>
+                    </a>
+                </li>
+                <li class="menu-item">
+                    <a routerLink="/prof">
+                        <span class="menu-icon">👤</span>
+                        <span>Mon profil</span>
+                    </a>
+                </li>
+                <li class="menu-item">
+                    <a href="#" (click)="logout(); $event.preventDefault()">
+                        <span class="menu-icon">🚪</span>
+                        <span>Déconnexion</span>
+                    </a>
+                </li>
+            </ul>
+        </nav>
+
+        <main class="main-content">
+            <header class="dashboard-header">
+                <div class="header-content">
+<h1>Bonjour, {{userFullName}}</h1>
+                    <p>Voici un aperçu de vos rendez-vous</p>
+                </div>
+                <div class="header-actions">
+                    <button class="btn-notification" (click)="showNotifications()">
+                        <span class="notification-icon">🔔</span>
+                        <span class="notification-badge" *ngIf="unreadNotifications > 0">
+                            {{unreadNotifications}}
+                        </span>
+                    </button>
+                </div>
+            </header>
+
+            <div class="dashboard-content">
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <div class="stat-icon">📅</div>
+                        <div class="stat-info">
+                            <h3>{{acceptedAppointments}}</h3>
+                            <p>RDV acceptés</p>
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon">⏰</div>
+                        <div class="stat-info">
+                            <h3>{{pendingAppointments}}</h3>
+                            <p>En cours</p>
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon">❌</div>
+                        <div class="stat-info">
+                            <h3>{{rejectedAppointments}}</h3>
+                            <p>Refusés</p>
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon">🏥</div>
+                        <div class="stat-info">
+                            <h3>{{establishmentsCount}}</h3>
+                            <p>Établissements</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="content-grid">
+                    <div class="appointments-section">
+                        <div class="section-header">
+                            <h2>Prochains rendez-vous</h2>
+                            <a routerLink="/new" class="btn-primary">Nouveau RDV</a>
+                        </div>
+                        <div class="appointments-list">
+                            <div *ngFor="let rdv of upcomingAppointments" class="appointment-card" [class]="getStatusClass(rdv.statut)">
+                                <div class="appointment-date">
+                                    <span class="day">{{rdv.dateRdv | date:'dd'}}</span>
+                                    <span class="month">{{rdv.dateRdv | date:'MMM'}}</span>
+                                </div>
+                                <div class="appointment-info">
+                                    <h3>{{rdv.service.nom}}</h3>
+                                    <p>{{rdv.etablissement.nom}} - {{rdv.gouvernorat}}</p>
+                                    <span class="appointment-time" *ngIf="rdv.statut === 'ACCEPTE'">
+                                        {{rdv.heureRdv}}
+                                    </span>
+                                    <span class="appointment-time" *ngIf="rdv.statut !== 'ACCEPTE'">
+                                    </span>
+                                    <span class="appointment-motif">{{rdv.motifConsultation}}</span>
+                                </div>
+                                <div class="appointment-status" [class]="getStatusClass(rdv.statut)">
+                                    <span>{{getStatusDisplay(rdv.statut)}}</span>
+                                </div>
+                                <div class="appointment-actions" *ngIf="rdv.statut === 'ACCEPTE'">
+                                    <button class="btn-modify" (click)="openModifyModal(rdv); $event.stopPropagation()">
+                                        Modifier
+                                    </button>
+                                    <button class="btn-cancel" (click)="cancelRdv(rdv.id); $event.stopPropagation()">
+                                        Annuler
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="view-all">
+                            <a routerLink="/liste" class="btn-secondary">Voir tous mes rendez-vous</a>
+                        </div>
+                    </div>
+
+                    <div class="quick-actions">
+                        <h2>Actions rapides</h2>
+                        <div class="actions-grid">
+                            <a routerLink="/new" class="action-card">
+                                <div class="action-icon">📅</div>
+                                <h3>Prendre RDV</h3>
+                                <p>Réserver une consultation</p>
+                            </a>
+                            <a routerLink="/liste" class="action-card">
+                                <div class="action-icon">📋</div>
+                                <h3>Historique</h3>
+                                <p>Voir mes consultations</p>
+                            </a>
+                            <a routerLink="/prof" class="action-card">
+                                <div class="action-icon">👤</div>
+                                <h3>Profil</h3>
+                                <p>Modifier mes informations</p>
+                            </a>
+                            <a href="#" class="action-card" (click)="contactSupport()">
+                                <div class="action-icon">💬</div>
+                                <h3>Support</h3>
+                                <p>Contacter l'assistance</p>
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Modal de modification -->
+    <div class="modal" *ngIf="modifyData.id">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>Modifier le rendez-vous</h2>
+                <span class="close" (click)="closeModal()">&times;</span>
+            </div>
+            <div class="modal-body">
+                <div class="form-group">
+                    <label for="motifConsultation">Motif de consultation</label>
+                    <textarea [(ngModel)]="modifyData.motifConsultation" id="motifConsultation" 
+                              placeholder="Décrivez le motif de votre consultation"></textarea>
+                </div>
+                <div class="form-group">
+                    <label for="niveauUrgence">Niveau d'urgence</label>
+                    <select [(ngModel)]="modifyData.niveauUrgence" id="niveauUrgence">
+                        <option value="normal">Normal</option>
+                        <option value="urgent">Urgent</option>
+                        <option value="tres-urgent">Très urgent</option>
+                    </select>
+                </div>
+            </div>
+            <div class="modal-actions">
+                <button type="button" class="btn-secondary" (click)="closeModal()">Annuler</button>
+                <button type="button" class="btn-primary" (click)="modifyRdv()">Sauvegarder</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal de notifications -->
+    <div class="modal" *ngIf="showNotificationsModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>Notifications</h2>
+                <span class="close" (click)="closeNotifications()">&times;</span>
+            </div>
+            <div class="modal-body">
+                <div *ngFor="let notif of notifications" class="notification-item">
+                    <p>{{notif.message}}</p>
+                    <small>{{notif.date | date:'medium'}}</small>
+                </div>
+            </div>
+        </div>
+    </div>
+</body>
+</html>

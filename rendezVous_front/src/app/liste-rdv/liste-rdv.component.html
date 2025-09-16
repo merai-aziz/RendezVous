@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="fr">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mes Rendez-vous - MediCare</title>
+</head>
+
+<body>
+    <div class="dashboard-container">
+        <nav class="sidebar">
+            <div class="sidebar-header">
+                <h2>MediCare</h2>
+                <p>Espace Patient</p>
+            </div>
+            <ul class="sidebar-menu">
+                <li class="menu-item">
+                    <a routerLink="/dash">
+                        <span class="menu-icon">📊</span>
+                        <span>Tableau de bord</span>
+                    </a>
+                </li>
+                <li class="menu-item active">
+                    <a routerLink="/liste">
+                        <span class="menu-icon">📅</span>
+                        <span>Mes rendez-vous</span>
+                    </a>
+                </li>
+                <li class="menu-item">
+                    <a routerLink="/new">
+                        <span class="menu-icon">➕</span>
+                        <span>Nouveau RDV</span>
+                    </a>
+                </li>
+                <li class="menu-item">
+                    <a routerLink="/prof">
+                        <span class="menu-icon">👤</span>
+                        <span>Mon profil</span>
+                    </a>
+                </li>
+                <li class="menu-item">
+                    <a href="#" (click)="logout(); $event.preventDefault()">
+                        <span class="menu-icon">🚪</span>
+                        <span>Déconnexion</span>
+                    </a>
+                </li>
+            </ul>
+        </nav>
+
+        <main class="main-content">
+            <header class="page-header">
+                <div class="header-content">
+                    <h1>Mes Rendez-vous</h1>
+                    <p>Gérez tous vos rendez-vous médicaux</p>
+                </div>
+                <div class="header-actions">
+                    <a routerLink="/new" class="btn-primary">Nouveau RDV</a>
+                </div>
+            </header>
+
+            <div class="filters-section">
+                <div class="filter-tabs">
+                    <button class="filter-tab" [class.active]="selectedStatus === 'tous'"
+                        (click)="onStatusChange('tous')">Tous</button>
+                    <button class="filter-tab" [class.active]="selectedStatus === 'accepte'"
+                        (click)="onStatusChange('accepte')">Acceptés</button>
+                    <button class="filter-tab" [class.active]="selectedStatus === 'en-cours'"
+                        (click)="onStatusChange('en-cours')">En cours</button>
+                    <button class="filter-tab" [class.active]="selectedStatus === 'refuse'"
+                        (click)="onStatusChange('refuse')">Refusés</button>
+                </div>
+                <div class="search-filter">
+                    <input type="text" placeholder="Rechercher un rendez-vous..." class="search-input"
+                        [(ngModel)]="searchTerm" (input)="onSearchChange(searchTerm)">
+                </div>
+            </div>
+
+            <div class="appointments-container">
+                <div *ngFor="let rdv of filteredRdvs" class="appointment-card" [class]="getStatusClass(rdv.statut)"
+                    (click)="openDetailsModal(rdv)">
+                    <div class="appointment-date">
+                        <span class="day">{{rdv.dateDemande | date:'dd'}}</span>
+                        <span class="month">{{rdv.dateDemande | date:'MMM'}}</span>
+                        <span class="year">{{rdv.dateDemande | date:'yyyy'}}</span>
+                        <span class="time">{{rdv.dateDemande | date:'HH:mm'}}</span>
+                    </div>
+                    <div class="appointment-info">
+                        <h3>{{rdv.service.nom}}</h3>
+                        <p class="location">{{rdv.etablissement.nom}}</p>
+                        <p class="address">{{rdv.gouvernorat}}</p>
+                        <div class="appointment-details">
+                            <span class="appointment-time"
+                                *ngIf="rdv.statut.toLowerCase() === 'accepte' || rdv.statut.toLowerCase() === 'accepté'">
+                                {{rdv.dateRdv | date:'dd/MM/yyyy'}} à {{rdv.heureRdv}}
+                            </span>
+                            <span class="appointment-motif">{{rdv.motifConsultation}}</span>
+                            <span class="appointment-urgence" [class]="rdv.niveauUrgence || 'normal'">
+                                {{rdv.niveauUrgence || 'Normal'}}
+                            </span>
+                        </div>
+                        <div class="refusal-reason"
+                            *ngIf="(rdv.statut.toLowerCase() === 'refuse' || rdv.statut.toLowerCase() === 'refusé') && rdv.causeRefus">
+                            <strong>Motif du refus:</strong> {{rdv.causeRefus}}
+                        </div>
+                    </div>
+                    <div class="appointment-status" [class]="getStatusClass(rdv.statut)">
+                        <span>{{getStatusDisplay(rdv.statut)}}</span>
+                    </div>
+                    <div class="appointment-actions" *ngIf="canModifyOrCancel(rdv)">
+                        <button type="button" class="btn-action btn-modify"
+                            (click)="openModifyModal(rdv); $event.stopPropagation()">Modifier</button>
+                        <button type="button" class="btn-action btn-cancel"
+                            (click)="cancelRdv(rdv.id); $event.stopPropagation()">Annuler</button>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Modal de détails -->
+    <div class="modal" *ngIf="selectedRdv">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>{{getModalTitle()}}</h2>
+                <span class="close" (click)="closeModal()">&times;</span>
+            </div>
+            <div class="modal-body">
+                <div class="detail-row">
+                    <strong>Service:</strong> {{selectedRdv.service.nom}}
+                </div>
+                <div class="detail-row">
+                    <strong>Établissement:</strong> {{selectedRdv.etablissement.nom}}
+                </div>
+                <div class="detail-row">
+                    <strong>Date de demande:</strong> {{selectedRdv.dateDemande | date:'medium'}}
+                </div>
+                <div *ngIf="selectedRdv.statut.toLowerCase() === 'accepte' || selectedRdv.statut.toLowerCase() === 'accepté'"
+                    class="detail-row">
+                    <strong>Date prévue:</strong> {{selectedRdv.dateRdv | date}} à {{selectedRdv.heureRdv}}
+                </div>
+                <div class="detail-row">
+                    <strong>Motif:</strong> {{selectedRdv.motifConsultation}}
+                </div>
+                <div class="detail-row">
+                    <strong>Niveau d'urgence:</strong> {{selectedRdv.niveauUrgence || 'Normal'}}
+                </div>
+                <div *ngIf="(selectedRdv.statut.toLowerCase() === 'refuse' || selectedRdv.statut.toLowerCase() === 'refusé') && selectedRdv.causeRefus"
+                    class="detail-row">
+                    <strong>Motif du refus:</strong> {{selectedRdv.causeRefus}}
+                </div>
+            </div>
+            <div class="modal-actions">
+                <div *ngIf="canModifyOrCancel(selectedRdv)">
+                    <button type="button" class="btn-action btn-modify"
+                        (click)="openModifyModal(selectedRdv)">Modifier</button>
+                    <button type="button" class="btn-action btn-cancel"
+                        (click)="cancelRdv(selectedRdv.id)">Annuler</button>
+                </div>
+                <button type="button" class="btn-secondary" (click)="closeModal()">Fermer</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal de modification -->
+    <div class="modal" *ngIf="modifyData.id">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>Modifier le rendez-vous</h2>
+                <span class="close" (click)="closeModal()">&times;</span>
+            </div>
+            <div class="modal-body">
+                <div class="form-group">
+                    <label for="motifConsultation">Motif de consultation</label>
+                    <textarea [(ngModel)]="modifyData.motifConsultation" id="motifConsultation"
+                        placeholder="Décrivez le motif de votre consultation"></textarea>
+                </div>
+                <div class="form-group">
+                    <label for="niveauUrgence">Niveau d'urgence</label>
+                    <select [(ngModel)]="modifyData.niveauUrgence" id="niveauUrgence">
+                        <option value="normal">Normal</option>
+                        <option value="urgent">Urgent</option>
+                        <option value="tres-urgent">Très urgent</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="pieceJointe">Pièce jointe (optionnel)</label>
+                    <input type="file" id="pieceJointe" (change)="onFileChange($event)" #fileInput>
+                    <small *ngIf="selectedFile">{{selectedFile.name}}</small>
+                </div>
+            </div>
+            <div class="modal-actions">
+                <button type="button" class="btn-secondary" (click)="closeModal()">Annuler</button>
+                <button type="button" class="btn-primary" (click)="modifyRdv()">Sauvegarder</button>
+            </div>
+        </div>
+    </div>
+</body>
+
+</html>

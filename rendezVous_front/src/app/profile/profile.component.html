@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="fr">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mon Profil - MediCare</title>
+</head>
+
+<body>
+    <div class="dashboard-container">
+        <nav class="sidebar">
+            <div class="sidebar-header">
+                <h2>MediCare</h2>
+                <p>Espace Patient</p>
+            </div>
+            <ul class="sidebar-menu">
+                <li class="menu-item">
+                    <a routerLink="/dash">
+                        <span class="menu-icon">📊</span>
+                        <span>Tableau de bord</span>
+                    </a>
+                </li>
+                <li class="menu-item">
+                    <a routerLink="/liste">
+                        <span class="menu-icon">📅</span>
+                        <span>Mes rendez-vous</span>
+                    </a>
+                </li>
+                <li class="menu-item">
+                    <a routerLink="/new">
+                        <span class="menu-icon">➕</span>
+                        <span>Nouveau RDV</span>
+                    </a>
+                </li>
+                <li class="menu-item active">
+                    <a routerLink="/prof">
+                        <span class="menu-icon">👤</span>
+                        <span>Mon profil</span>
+                    </a>
+                </li>
+                <li class="menu-item">
+                    <a href="#" (click)="logout(); $event.preventDefault()">
+                        <span class="menu-icon">🚪</span>
+                        <span>Déconnexion</span>
+                    </a>
+                </li>
+            </ul>
+        </nav>
+        <main class="main-content">
+            <header class="page-header">
+                <div class="header-content">
+                    <h1>Mon Profil</h1>
+                    <p>Gérez vos informations personnelles et préférences</p>
+                </div>
+            </header>
+
+            <!-- Indicateur de chargement -->
+            <div *ngIf="isLoading" class="loading-container">
+                <div class="spinner"></div>
+                <p>Chargement en cours...</p>
+            </div>
+
+            <!-- Message d'erreur -->
+            <div *ngIf="errorMessage" class="error-message">
+                {{ errorMessage }}
+            </div>
+
+            <!-- Message de succès -->
+            <div *ngIf="successMessage" class="success-message">
+                {{ successMessage }}
+            </div>
+
+            <div *ngIf="!isLoading && !errorMessage" class="profile-container">
+                <div class="profile-sidebar">
+                    <div class="profile-card">
+                        <div class="profile-avatar">
+                            <img [src]="profileImage" alt="Photo de profil" class="avatar-image" 
+                                 onerror="this.src='/images/default-profile.jpg'">
+                            <input type="file" accept="image/*" (change)="onFileSelected($event)" style="display: none" #fileInput>
+                            <button class="btn-change-photo" (click)="fileInput.click()">Changer la photo</button>
+                            <button *ngIf="selectedFile" class="btn-upload-photo" (click)="uploadPhoto()" [disabled]="isLoading">
+                                {{ uploadProgress ? uploadProgress + '%' : 'Enregistrer photo' }}
+                            </button>
+                            <div *ngIf="uploadProgress !== null" class="progress-bar">
+                                <div class="progress" [style.width.%]="uploadProgress"></div>
+                            </div>
+                        </div>
+                        <div class="profile-info">
+                            <h2>{{ userData?.prenom }} {{ userData?.nom }}</h2>
+                            <p>Patient depuis {{ getPatientSince() }}</p>
+                            <div class="profile-stats">
+                                <div class="stat">
+                                    <span class="stat-number">{{ stats?.consultations || 0 }}</span>
+                                    <span class="stat-label">Consultations</span>
+                                </div>
+                                <div class="stat">
+                                    <span class="stat-number">{{ stats?.etablissements || 0 }}</span>
+                                    <span class="stat-label">Établissements</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="profile-content">
+                    <div class="profile-section">
+                        <div class="section-header">
+                            <h2>Informations personnelles</h2>
+                            <div>
+                                <button class="btn-edit" (click)="toggleEdit()" [disabled]="isLoading">
+                                    {{ isEditing ? 'Annuler' : 'Modifier' }}
+                                </button>
+                                <button *ngIf="isEditing" class="btn-save" (click)="saveProfile()" [disabled]="isLoading">
+                                    Enregistrer
+                                </button>
+                            </div>
+                        </div>
+                        <form [formGroup]="profileForm" class="profile-form">
+                            <div class="form-row">
+                                <div class="form-group">
+                                    <label for="prenom">Prénom</label>
+                                    <input type="text" id="prenom" [value]="userData?.prenom" readonly>
+                                </div>
+                                <div class="form-group">
+                                    <label for="nom">Nom</label>
+                                    <input type="text" id="nom" [value]="userData?.nom" readonly>
+                                </div>
+                            </div>
+                            <div class="form-row">
+                                <div class="form-group">
+                                    <label for="email">Email</label>
+                                    <input type="email" id="email" [value]="userData?.email" readonly>
+                                </div>
+                                <div class="form-group">
+                                    <label for="telephone">Téléphone</label>
+                                    <input type="tel" id="telephone" [value]="userData?.telephone" readonly>
+                                </div>
+                            </div>
+                            <div class="form-row">
+                                <div class="form-group">
+                                    <label for="date-naissance">Date de naissance</label>
+                                    <input type="date" id="date-naissance" formControlName="dateNaissance">
+                                </div>
+                                <div class="form-group">
+                                    <label for="sexe">Sexe</label>
+                                    <select id="sexe" formControlName="sexe">
+                                        <option value="">Sélectionner</option>
+                                        <option value="homme">Homme</option>
+                                        <option value="femme">Femme</option>
+                                        <option value="autre">Autre</option>
+                                    </select>
+                                </div>
+                            </div>
+                            <div class="form-group">
+                                <label for="adresse">Adresse</label>
+                                <textarea id="adresse" formControlName="adresse"></textarea>
+                            </div>
+                        </form>
+                    </div>
+
+                    <div class="profile-section">
+                        <div class="section-header">
+                            <h2>Informations médicales</h2>
+                        </div>
+                        <form [formGroup]="profileForm" class="profile-form">
+                            <div class="form-row">
+                                <div class="form-group">
+                                    <label for="groupe-sanguin">Groupe sanguin</label>
+                                    <select id="groupe-sanguin" formControlName="groupeSanguin">
+                                        <option value="">Sélectionner</option>
+                                        <option value="A+">A+</option>
+                                        <option value="A-">A-</option>
+                                        <option value="B+">B+</option>
+                                        <option value="B-">B-</option>
+                                        <option value="AB+">AB+</option>
+                                        <option value="AB-">AB-</option>
+                                        <option value="O+">O+</option>
+                                        <option value="O-">O-</option>
+                                    </select>
+                                </div>
+                                <div class="form-group">
+                                    <label for="poids">Poids (kg)</label>
+                                    <input type="number" id="poids" formControlName="poids">
+                                </div>
+                            </div>
+                            <div class="form-row">
+                                <div class="form-group">
+                                    <label for="taille">Taille (cm)</label>
+                                    <input type="number" id="taille" formControlName="taille">
+                                </div>
+                                <div class="form-group">
+                                    <label for="medecin-traitant">Médecin traitant</label>
+                                    <input type="text" id="medecin-traitant" formControlName="medecinTraitant">
+                                </div>
+                            </div>
+                            <div class="form-group">
+                                <label for="allergies">Allergies</label>
+                                <textarea id="allergies" formControlName="allergies"></textarea>
+                            </div>
+                            <div class="form-group">
+                                <label for="antecedents">Antécédents médicaux</label>
+                                <textarea id="antecedents" formControlName="antecedents"></textarea>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+</body>
+
+</html>
